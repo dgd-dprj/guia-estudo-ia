@@ -1733,11 +1733,11 @@ window.TAREFAS = {
       "lancada_por": "Nicole",
       "lancada_em": "2026-11-24",
       "prazo": "2026-12-08",
-      "status": "lancada",
+      "status": "entregue",
       "entrega": {
-        "em": null,
-        "link": null,
-        "observacao": ""
+        "em": "2026-11-30",
+        "link": "https://github.com/dgd-dprj/maria-langgraph-pp/pull/590",
+        "observacao": "Entregue antes do prazo (issue #20 do guia). Nas 8 perguntas que a base não responde, as respostas inventadas caíram de 4 para 0 com o conferente. Faltam os acertos nas 40 perguntas com resposta, antes e depois, para fechar o segundo critério de pronto. A estimativa de custo veio no PR, depois de rodar: da próxima vez, antes."
       },
       "avaliacao": {
         "por": [],
@@ -1750,7 +1750,9 @@ window.TAREFAS = {
           "autonomia": null
         },
         "comentario": ""
-      }
+      },
+      "atualizada_em": "2026-12-02",
+      "atualizacao": "Marcada como entregue pela Nicole em 02/12. Pedido na issue #20: os acertos nas 40 perguntas (antes e depois)."
     }
   ]
 };

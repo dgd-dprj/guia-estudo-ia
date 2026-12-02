@@ -2,6 +2,13 @@ window.NOVIDADES = {
   "explicacao": "A cada atualização do guia, acrescente uma entrada no topo da lista: id único (data e um nome curto), em (AAAA-MM-DD), titulo, texto e link (https:// ou rota interna, como #/tarefas). A página mostra à Marcelle as entradas que ela ainda não viu, e a publicação manda o aviso por email (menção no GitHub). Nunca coloque dado pessoal de assistido nem chave: este arquivo é público.",
   "lista": [
     {
+      "id": "2026-12-02-t13-entregue",
+      "em": "2026-12-02",
+      "titulo": "T13 marcada como entregue, e dois pedidos na issue #20",
+      "texto": "A Nicole marcou a T13 como entregue: nas 8 perguntas que a base não responde, as respostas inventadas caíram de 4 para 0 com o agente conferente. Na issue #20 ela pede duas coisas: os acertos nas 40 perguntas com resposta, antes e depois, e a situação da T12, que tinha prazo em 01/12. Lá também está o lembrete de mandar a estimativa de custo antes de rodar.",
+      "link": "https://github.com/dgd-dprj/guia-estudo-ia/issues/20"
+    },
+    {
       "id": "2026-11-24-tarefas-t12-t13",
       "em": "2026-11-24",
       "titulo": "Suas tarefas novas: T12 (testar a leitura de risco) e T13 (o RAG que admite quando não sabe)",
