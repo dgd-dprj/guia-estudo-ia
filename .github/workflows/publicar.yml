@@ -36,7 +36,7 @@ jobs:
           cp index.html estilo.css app.js _site/
           cp dados/guia.js dados/tarefas.js dados/novidades.js _site/dados/
           printf '{"versao": "%s", "publicado_em": "%s"}\n' "$GITHUB_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > _site/versao.json
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
       - id: deploy
