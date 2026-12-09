@@ -419,13 +419,44 @@ button.botao:disabled { opacity: .45; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* Cartões de tarefa minimizáveis */
+/* Cartões de tarefa minimizáveis e filtro */
 .botao-minimizar { padding: 6px 10px; font-size: 14px; }
 .tarefa-resumo { display: none; margin: 10px 0 0; color: var(--texto); }
 .tarefa-cartao.minimizada .tarefa-resumo { display: block; }
 .tarefa-cartao.minimizada .tarefa-corpo { display: none; }
 .tarefa-cartao.minimizada { margin-top: 12px; }
-.acoes-tarefas { margin-top: 14px; }
+.tarefa-cartao[hidden], .filtro-menu[hidden], .tarefas-vazio[hidden] { display: none; }
+.acoes-tarefas { margin-top: 14px; align-items: center; }
+.filtro-tarefas { margin-left: auto; position: relative; }
+.botao-filtrar.ativo { background: var(--roxo); }
+.botao-filtrar.filtro-modificado { border-color: var(--ouro); }
+.filtro-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 20;
+  width: max-content; min-width: 280px; max-width: min(340px, calc(100vw - 36px));
+  padding: 14px 16px;
+}
+.filtro-grupo + .filtro-grupo { margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--painel-2); }
+.filtro-titulo { font: 600 14px "Fredoka", "Nunito", system-ui, sans-serif; color: var(--ouro); margin: 0 0 8px; }
+.filtro-opcao {
+  display: flex; align-items: center; gap: 10px; padding: 7px 9px; cursor: pointer;
+  font-size: 15px; background: var(--painel-2); border: 2px solid var(--borda-escura); user-select: none;
+}
+.filtro-opcao + .filtro-opcao { margin-top: 6px; }
+.filtro-opcao:hover { background: #383c75; }
+.filtro-opcao input {
+  appearance: none; flex: none; width: 20px; height: 20px; margin: 0; cursor: pointer;
+  background: var(--borda-escura); border: 2px solid var(--borda-clara); display: grid; place-items: center;
+}
+.filtro-opcao input:checked { background: var(--verde); }
+.filtro-opcao input:checked::after { content: "✓"; font: 600 14px/1 "Fredoka", "Nunito", system-ui, sans-serif; color: var(--borda-escura); }
+.filtro-rodape {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 12px; padding-top: 10px; border-top: 2px solid var(--painel-2);
+}
+.filtro-contagem { font-size: 14px; color: var(--suave); }
+.filtro-limpar { padding: 5px 10px; font-size: 13px; }
+.tarefas-vazio { margin-top: 18px; }
+.tarefas-vazio p { margin: 0 0 12px; }
 
 /* Faixa de atualização: versão nova publicada e novidades ainda não vistas */
 .faixa-atualizacao { max-width: 1040px; margin: 14px auto 0; padding: 0 18px; }

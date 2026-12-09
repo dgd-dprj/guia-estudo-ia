@@ -827,6 +827,22 @@
   }
   // Cartões minimizados: preferência de quem vê, só neste navegador (não vai no progresso nem no envio).
   const CHAVE_MINIMIZADAS = "guia-ia-tarefas-minimizadas";
+  // Filtro da página de tarefas: por padrão oculta entregues e passadas ao Ícaro, exibindo as outras.
+  const filtroTarefas = { abertas: true, entregue: false, transferida: false, prioridades: new Set() };
+  function filtroTarefasPadrao() {
+    return filtroTarefas.abertas && !filtroTarefas.entregue && !filtroTarefas.transferida && filtroTarefas.prioridades.size === 0;
+  }
+  function restaurarFiltroTarefas() {
+    filtroTarefas.abertas = true;
+    filtroTarefas.entregue = false;
+    filtroTarefas.transferida = false;
+    filtroTarefas.prioridades.clear();
+  }
+  function tarefaPassaFiltro(t) {
+    const passaStatus = foiTransferida(t) ? filtroTarefas.transferida : t.status === "entregue" ? filtroTarefas.entregue : filtroTarefas.abertas;
+    if (!passaStatus) return false;
+    return !filtroTarefas.prioridades.size || filtroTarefas.prioridades.has(t.prioridade || "normal");
+  }
   function lerMinimizadas() {
     try { return JSON.parse(localStorage.getItem(CHAVE_MINIMIZADAS) || "{}") || {}; } catch (e) { return {}; }
   }
@@ -953,21 +969,113 @@
     });
     // Ao abrir a página, só a próxima tarefa em aberto fica aberta; as outras começam minimizadas.
     const proxima = ordenadas.find((t) => !fechada(t));
+    const cartoes = ordenadas.map((t) => ({ tarefa: t, el: cartaoTarefa(t, proxima && t.id === proxima.id) }));
     const todas = (minimizada) => {
-      document.querySelectorAll(".tarefa-cartao").forEach((c) => {
+      cartoes.forEach(({ tarefa, el: c }) => {
+        if (c.hidden) return;
         aplicarMinimizada(c, minimizada);
-        guardarMinimizada(c.dataset.tarefa, minimizada);
+        guardarMinimizada(tarefa.id, minimizada);
       });
     };
     const minimizarTodas = el("button", { type: "button", classe: "botao secundario", texto: "▸ Minimizar todas" });
     minimizarTodas.addEventListener("click", () => todas(true));
     const abrirTodas = el("button", { type: "button", classe: "botao secundario", texto: "▾ Abrir todas" });
     abrirTodas.addEventListener("click", () => todas(false));
+
+    // Menu de filtro no canto paralelo aos botões de minimizar/abrir.
+    const entradasStatus = [];
+    const entradasPrio = [];
+    const opcaoFiltro = (rotulo, aoMudar) => {
+      const cx = el("input", { type: "checkbox" });
+      cx.addEventListener("change", () => aoMudar(cx.checked));
+      return [cx, el("label", { classe: "filtro-opcao" }, [cx, el("span", { texto: rotulo })])];
+    };
+    const criarOpcaoStatus = (chave, rotulo) => {
+      const [cx, item] = opcaoFiltro(rotulo, (marcado) => { filtroTarefas[chave] = marcado; aplicarFiltro(); });
+      entradasStatus.push([chave, cx]);
+      return item;
+    };
+    const [cxTodasPrio, itemTodasPrio] = opcaoFiltro("Todas as prioridades", () => {
+      filtroTarefas.prioridades.clear();
+      aplicarFiltro();
+    });
+    const criarOpcaoPrioridade = (chave, rotulo) => {
+      const [cx, item] = opcaoFiltro(rotulo, (marcado) => {
+        if (marcado) filtroTarefas.prioridades.add(chave);
+        else filtroTarefas.prioridades.delete(chave);
+        aplicarFiltro();
+      });
+      entradasPrio.push([chave, cx]);
+      return item;
+    };
+    const resumoFiltro = el("span", { classe: "filtro-contagem" });
+    const botaoPadrao = el("button", { type: "button", classe: "botao secundario filtro-limpar", texto: "↺ Padrão" });
+    botaoPadrao.addEventListener("click", () => { restaurarFiltroTarefas(); aplicarFiltro(); });
+    const filtrar = el("button", { type: "button", classe: "botao secundario botao-filtrar", texto: "🔎 Filtrar", "aria-expanded": "false", "aria-haspopup": "true" });
+    const menuFiltro = el("div", { classe: "painel filtro-menu", hidden: "" }, [
+      el("div", { classe: "filtro-grupo" }, [
+        el("p", { classe: "filtro-titulo", texto: "Status" }),
+        criarOpcaoStatus("abertas", "📌 Em aberto"),
+        criarOpcaoStatus("entregue", "📬 Entregue"),
+        criarOpcaoStatus("transferida", "↪ Passou para o Ícaro"),
+      ]),
+      el("div", { classe: "filtro-grupo" }, [
+        el("p", { classe: "filtro-titulo", texto: "Prioridade" }),
+        itemTodasPrio,
+        criarOpcaoPrioridade("maxima", PRIORIDADES.maxima),
+        criarOpcaoPrioridade("alta", PRIORIDADES.alta),
+        criarOpcaoPrioridade("normal", PRIORIDADES.normal),
+      ]),
+      el("div", { classe: "filtro-rodape" }, [resumoFiltro, botaoPadrao]),
+    ]);
+    const caixaFiltro = el("div", { classe: "filtro-tarefas" }, [filtrar, menuFiltro]);
+    let fecharFora = null;
+    let fecharEsc = null;
+    const definirMenuAberto = (aberto) => {
+      menuFiltro.hidden = !aberto;
+      filtrar.classList.toggle("ativo", aberto);
+      filtrar.setAttribute("aria-expanded", aberto ? "true" : "false");
+      if (fecharFora) { document.removeEventListener("pointerdown", fecharFora); fecharFora = null; }
+      if (fecharEsc) { document.removeEventListener("keydown", fecharEsc); fecharEsc = null; }
+      if (aberto) {
+        fecharFora = (ev) => { if (!caixaFiltro.isConnected || !caixaFiltro.contains(ev.target)) definirMenuAberto(false); };
+        fecharEsc = (ev) => { if (ev.key === "Escape") { definirMenuAberto(false); filtrar.focus(); } };
+        document.addEventListener("pointerdown", fecharFora);
+        document.addEventListener("keydown", fecharEsc);
+      }
+    };
+    filtrar.addEventListener("click", () => definirMenuAberto(menuFiltro.hidden));
+
+    const restaurarVazio = el("button", { type: "button", classe: "botao secundario", texto: "↺ Restaurar filtro padrão" });
+    restaurarVazio.addEventListener("click", () => { restaurarFiltroTarefas(); aplicarFiltro(); });
+    const vazioFiltro = el("div", { classe: "painel tarefas-vazio", hidden: "" }, [
+      el("p", { classe: "meta", texto: "Nenhuma tarefa encontrada com os filtros selecionados." }),
+      restaurarVazio,
+    ]);
+    function aplicarFiltro() {
+      entradasStatus.forEach(([chave, cx]) => { cx.checked = !!filtroTarefas[chave]; });
+      cxTodasPrio.checked = filtroTarefas.prioridades.size === 0;
+      entradasPrio.forEach(([chave, cx]) => { cx.checked = filtroTarefas.prioridades.has(chave); });
+      let visiveis = 0;
+      cartoes.forEach(({ tarefa, el: c }) => {
+        const mostrar = tarefaPassaFiltro(tarefa);
+        c.hidden = !mostrar;
+        if (mostrar) visiveis += 1;
+      });
+      resumoFiltro.textContent = "Exibindo " + visiveis + " de " + cartoes.length;
+      const padrao = filtroTarefasPadrao();
+      botaoPadrao.disabled = padrao;
+      filtrar.classList.toggle("filtro-modificado", !padrao);
+      vazioFiltro.hidden = visiveis > 0 || !cartoes.length;
+    }
+    aplicarFiltro();
+
     return [
       dialogo(fala, abertas ? el("div", { classe: "acoes" }, [salvarTodas]) : null),
       el("div", { classe: "legenda" }, Object.values(STATUS).map((s) => el("span", { classe: "selo " + s.classe, texto: s.icone + " " + s.nome }))),
-      lista.length ? el("div", { classe: "acoes acoes-tarefas" }, [minimizarTodas, abrirTodas]) : null,
-      ...ordenadas.map((t) => cartaoTarefa(t, proxima && t.id === proxima.id)),
+      lista.length ? el("div", { classe: "acoes acoes-tarefas" }, [minimizarTodas, abrirTodas, caixaFiltro]) : null,
+      vazioFiltro,
+      ...cartoes.map((c) => c.el),
       el("details", { classe: "como-lancar" }, [
         el("summary", { texto: "🧭 Como lançar uma tarefa (Nicole e Ícaro)" }),
         el("p", { texto: T.explicacao || "" }),
