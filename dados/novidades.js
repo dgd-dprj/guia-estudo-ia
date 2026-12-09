@@ -2,6 +2,13 @@ window.NOVIDADES = {
   "explicacao": "A cada atualização do guia, acrescente uma entrada no topo da lista: id único (data e um nome curto), em (AAAA-MM-DD), titulo, texto e link (https:// ou rota interna, como #/tarefas). A página mostra à Marcelle as entradas que ela ainda não viu, e a publicação manda o aviso por email (menção no GitHub). Nunca coloque dado pessoal de assistido nem chave: este arquivo é público.",
   "lista": [
     {
+      "id": "2026-12-09-tarefas-t14-a-t17",
+      "em": "2026-12-09",
+      "titulo": "Feedback da T13 e suas tarefas até 23/12: T14 a T17",
+      "texto": "A T12 foi marcada como entregue, e a T13 ganhou o feedback da Nicole (no cartão e na issue #20). Suas tarefas, na ordem: T14 (até 15/12), recuperar as 4 perguntas que pioraram no RAG, uma mudança por vez; T15 (até 18/12), a #340, tokens de entrada e de saída nos eventos do orquestrador, a sua primeira mudança no código da Maria; T16 (até 21/12), os testes do RAG no CI e quatro correções achadas na revisão; T17 (plano até 16/12, entrega até 23/12), você escolhe uma issue, escreve o plano e, com a aprovação, executa. Todo código vai em PR em rascunho, e chamada paga só com o custo aprovado antes.",
+      "link": "#/tarefas"
+    },
+    {
       "id": "2026-12-02-t13-entregue",
       "em": "2026-12-02",
       "titulo": "T13 marcada como entregue, e dois pedidos na issue #20",
