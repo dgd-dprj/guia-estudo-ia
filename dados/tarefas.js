@@ -1613,11 +1613,11 @@ window.TAREFAS = {
       "lancada_por": "Nicole",
       "lancada_em": "2026-11-24",
       "prazo": "2026-12-01",
-      "status": "lancada",
+      "status": "entregue",
       "entrega": {
-        "em": null,
-        "link": null,
-        "observacao": ""
+        "em": "2026-12-03",
+        "link": "https://github.com/dgd-dprj/maria-langgraph-pp/pull/632",
+        "observacao": "Entregue em 03/12 (issue #22 do guia), dois dias depois do prazo de 01/12. Os alarmes falsos nos 15 aflitos caíram de 6 para 0, e os 10 perigos continuaram marcados. O PR entrou na develop em 03/12. O ajuste serviu de base para o prompt v5 da Maria (#694)."
       },
       "avaliacao": {
         "por": [],
@@ -1630,7 +1630,9 @@ window.TAREFAS = {
           "autonomia": null
         },
         "comentario": ""
-      }
+      },
+      "atualizada_em": "2026-12-09",
+      "atualizacao": "Marcada como entregue pela Nicole em 09/12."
     },
     {
       "id": "T13",
@@ -1737,7 +1739,116 @@ window.TAREFAS = {
       "entrega": {
         "em": "2026-11-30",
         "link": "https://github.com/dgd-dprj/maria-langgraph-pp/pull/590",
-        "observacao": "Entregue antes do prazo (issue #20 do guia). Nas 8 perguntas que a base não responde, as respostas inventadas caíram de 4 para 0 com o conferente. Faltam os acertos nas 40 perguntas com resposta, antes e depois, para fechar o segundo critério de pronto. A estimativa de custo veio no PR, depois de rodar: da próxima vez, antes."
+        "observacao": "Entregue antes do prazo (issue #20 do guia). Nas 8 perguntas que a base não responde, as respostas inventadas caíram de 4 para 0. Nas 40 com resposta, os acertos foram de 21 para 20 (resposta de 04/12): 3 melhoraram e 4 viraram recusa (10, 12, 25 e 34). A estimativa de custo veio depois de rodar: da próxima vez, antes."
+      },
+      "avaliacao": {
+        "por": [],
+        "em": null,
+        "criterios": {
+          "qualidade": null,
+          "testes": null,
+          "prazo": null,
+          "comunicacao": null,
+          "autonomia": null
+        },
+        "comentario": "Muito bom: as respostas inventadas caíram de 4/8 para 0/8, e você explicou a causa de cada piora, não só o número. O conferente trocou só uma resposta pela recusa (a pergunta 7), e a troca estava certa. O código passou no ruff, no format, no mypy estrito e nos 25 testes, sem gastar IA. Para melhorar: (1) o segundo critério não foi cumprido: nas 40 perguntas com resposta, os acertos foram de 21 para 20. As 4 pioras (10, 12, 25 e 34) vieram do primeiro agente: a busca com só 3 trechos, a consulta sem o prefixo do modo antigo e o prompt que recusa em vez de explicar. (2) Uma mudança por vez: modelo, prompt e consulta mudaram juntos, e aí não dá para saber o que causou cada piora. (3) O custo vai antes de rodar: o passo 6 ficou desmarcado. (4) Os números vão escritos na entrega, não só na planilha. A T14 é recuperar essas 4 perguntas."
+      },
+      "atualizada_em": "2026-12-09",
+      "atualizacao": "Feedback da Nicole em 09/12; a T14 continua daqui."
+    },
+    {
+      "id": "T14",
+      "titulo": "RAG: recuperar as 4 perguntas que pioraram, sem voltar a inventar",
+      "prioridade": "maxima",
+      "fase": "m6",
+      "descricao": "Nas 40 perguntas com resposta, a T13 foi de 21 para 20 acertos: as perguntas 10, 12, 25 e 34 viraram recusa. Testar uma hipótese por vez até recuperar essas 4, mantendo zero respostas inventadas nas 8.",
+      "objetivo": "Aprender a melhorar um RAG medindo uma mudança por vez: saber o que cada ajuste ganha e o que ele custa.",
+      "contexto": "Na sua resposta de 04/12 (issue #20), você mesma achou as causas: a busca traz só 3 trechos (a 10 e a 25 ficaram sem o trecho certo), a consulta de busca perdeu o prefixo do modo antigo e o prompt do primeiro agente ficou restritivo demais (na 12, ele recusou em vez de explicar que o caso vai para o atendimento humano). O conferente não é o problema: ele trocou só uma resposta, e a troca estava certa.",
+      "tempo": "Cerca de 4 dias.",
+      "issues_maria": [
+        418
+      ],
+      "depende_de": [
+        "T13"
+      ],
+      "estudar": [
+        {
+          "titulo": "Guia: baú da fase \"RAG em produção\"",
+          "link": "#/modulo/m6/2",
+          "porque": "quantos trechos buscar, limiar de similaridade e como a consulta de busca muda o que volta."
+        },
+        {
+          "titulo": "Guia: baú da fase \"Avaliar IA: dados, métricas e variação\"",
+          "link": "#/modulo/m5/2",
+          "porque": "comparar o antes e o depois de uma mudança só, e por que a mesma pergunta pode variar entre rodadas."
+        },
+        {
+          "titulo": "Código: src/rag/src/rag/chain.py e retriever.py",
+          "link": "https://github.com/dgd-dprj/maria-langgraph-pp/blob/develop/src/rag/src/rag/chain.py",
+          "porque": "onde ficam o número de trechos, a consulta de busca e o prompt do modo de dúvidas."
+        }
+      ],
+      "passos": [
+        "Estude os itens de \"📚 O que estudar\", na ordem.",
+        "Abra uma issue na maria-langgraph-pp para esta tarefa, com as 4 perguntas e a hipótese de cada uma (sem colar trecho de documento).",
+        "Antes de rodar, mande à Nicole a estimativa de custo de uma rodada das 48 perguntas e espere a aprovação.",
+        "Mudança 1: buscar mais trechos (por exemplo, 5 em vez de 3). Rode as 48 e anote acertos, inventadas e tokens.",
+        "Mudança 2: devolver o prefixo à consulta de busca do modo de dúvidas. Rode as 48 e anote.",
+        "Mudança 3: quando o trecho diz que o caso vai para o atendimento humano, o primeiro agente explica isso em vez da recusa padrão. Rode as 48 e anote.",
+        "Fique só com as mudanças que ajudaram e escreva um teste (sem IA paga) para cada uma.",
+        "Abra um PR em rascunho para a develop e preencha a \"Entrega\"."
+      ],
+      "casos_teste": [
+        {
+          "relato": "Pergunta 12 das 40 (caso com filhos ou bens)",
+          "esperado": "Explica que o atendimento automático não cobre esse caso e que ele segue para o atendimento humano, em vez da recusa padrão."
+        },
+        {
+          "relato": "As 8 perguntas que a base não responde",
+          "esperado": "Continuam com a recusa padrão: zero respostas inventadas."
+        }
+      ],
+      "campos_entrega": [
+        {
+          "id": "pr",
+          "rotulo": "Link do PR em rascunho"
+        },
+        {
+          "id": "tabela",
+          "rotulo": "Para cada mudança: acertos nas 40, inventadas nas 8 e tokens da rodada"
+        },
+        {
+          "id": "escolha",
+          "rotulo": "Quais mudanças ficaram e por quê"
+        },
+        {
+          "id": "duvidas",
+          "rotulo": "Dúvidas (se não ficou nenhuma, escreva \"nenhuma\")"
+        }
+      ],
+      "entregavel": "O RAG de dúvidas com as mudanças que ajudaram, um teste para cada uma e a tabela do antes e do depois de cada mudança.",
+      "pronto_quando": [
+        "Zero respostas inventadas nas 8 perguntas que a base não responde.",
+        "Pelo menos 21 acertos nas 40 (o número de antes da T13), e nenhuma das 40 piora em relação à T13.",
+        "Cada mudança foi medida sozinha, com os números escritos na entrega.",
+        "Os testes de src/rag passam."
+      ],
+      "cuidados": [
+        "Todo código vai num PR em rascunho para a develop. Quem mergeia é a Nicole.",
+        "Antes de abrir o PR: uv run ruff check ., uv run ruff format --check ., uv run mypy e uv run pytest passando. Na entrega, escreva como testou.",
+        "Chamada paga de IA só com a estimativa de custo aprovada pela Nicole antes de rodar (count_tokens ou o usage de uma chamada de teste). Se passar do aprovado, pare e avise.",
+        "Teste de integração só com o arquivo indicado (uv run pytest tests/integracao/... -m integracao), nunca a suíte de integração inteira.",
+        "Nunca coloque dado pessoal de assistido nem chave em issue, PR ou commit: os repositórios são públicos.",
+        "Mexa só em src/rag: o RAG não roda na Maria, e nada responde à pessoa assistida até a Nicole decidir."
+      ],
+      "lancada_por": "Nicole",
+      "lancada_em": "2026-12-09",
+      "prazo": "2026-12-15",
+      "status": "lancada",
+      "entrega": {
+        "em": null,
+        "link": null,
+        "observacao": ""
       },
       "avaliacao": {
         "por": [],
@@ -1750,9 +1861,268 @@ window.TAREFAS = {
           "autonomia": null
         },
         "comentario": ""
+      }
+    },
+    {
+      "id": "T15",
+      "titulo": "Tokens de entrada e de saída nos eventos do orquestrador (#340)",
+      "prioridade": "alta",
+      "fase": "m2",
+      "descricao": "Os eventos do orquestrador registram só o total de tokens. Separar o texto lido (entrada) do texto escrito (saída), como os fluxos já fazem.",
+      "objetivo": "Fazer a primeira mudança no código da Maria: pequena, só no registro, com teste, e entender por que entrada e saída têm preços diferentes.",
+      "contexto": "No Bedrock, o texto lido e o texto escrito têm preços diferentes. Sem a divisão, o painel só consegue dar uma faixa de custo. Os fluxos já registram a divisão; o orquestrador não. A issue #340 diz onde está cada parte do código. Regra combinada em 18/11: uma rodada que chama a IA nunca registra zero; se os tokens não foram medidos, o campo fica ausente. Uma rodada sem chamada à IA (mensagem em branco) registra zero.",
+      "tempo": "Cerca de 3 dias.",
+      "issues_maria": [
+        340
+      ],
+      "depende_de": [],
+      "estudar": [
+        {
+          "titulo": "Guia: baú da fase \"LLMs na prática: tokens, custo e Bedrock\"",
+          "link": "#/modulo/m2/2",
+          "porque": "o que é token de entrada e de saída e como cada um é cobrado."
+        },
+        {
+          "titulo": "Guia: baú da fase \"IA em produção: observabilidade e confiabilidade\"",
+          "link": "#/modulo/m7/2",
+          "porque": "o que um evento de log precisa ter para medir custo."
+        },
+        {
+          "titulo": "Issue #340 na maria-langgraph-pp",
+          "link": "https://github.com/dgd-dprj/maria-langgraph-pp/issues/340",
+          "porque": "o problema, os arquivos e as linhas, e os critérios de aceitação."
+        }
+      ],
+      "passos": [
+        "Estude os itens de \"📚 O que estudar\", na ordem.",
+        "Atribua a #340 a você e crie a branch a partir da develop atualizada.",
+        "Escreva primeiro os testes que falham: o evento traz entrada e saída; rodada com IA nunca traz zero; sem medição, o campo fica ausente.",
+        "Faça a mudança no orquestrador até os testes passarem.",
+        "Rode a suíte inteira (ruff, format, mypy e pytest).",
+        "Abra um PR em rascunho para a develop, com Closes #340, e preencha a \"Entrega\"."
+      ],
+      "campos_entrega": [
+        {
+          "id": "pr",
+          "rotulo": "Link do PR em rascunho"
+        },
+        {
+          "id": "testes",
+          "rotulo": "Quais testes você escreveu e o que cada um confere"
+        },
+        {
+          "id": "duvidas",
+          "rotulo": "Dúvidas (se não ficou nenhuma, escreva \"nenhuma\")"
+        }
+      ],
+      "entregavel": "O PR com os eventos do orquestrador trazendo entrada e saída, e os testes.",
+      "pronto_quando": [
+        "Os critérios de aceitação da #340 estão cumpridos.",
+        "Os testes novos falhavam antes da mudança e passam depois.",
+        "Nenhuma mensagem ao assistido mudou.",
+        "ruff, format, mypy e pytest passando."
+      ],
+      "cuidados": [
+        "Todo código vai num PR em rascunho para a develop. Quem mergeia é a Nicole.",
+        "Antes de abrir o PR: uv run ruff check ., uv run ruff format --check ., uv run mypy e uv run pytest passando. Na entrega, escreva como testou.",
+        "Chamada paga de IA só com a estimativa de custo aprovada pela Nicole antes de rodar (count_tokens ou o usage de uma chamada de teste). Se passar do aprovado, pare e avise.",
+        "Teste de integração só com o arquivo indicado (uv run pytest tests/integracao/... -m integracao), nunca a suíte de integração inteira.",
+        "Nunca coloque dado pessoal de assistido nem chave em issue, PR ou commit: os repositórios são públicos.",
+        "Mude só o registro (o log): nada do que a Maria diz ou decide pode mudar."
+      ],
+      "lancada_por": "Nicole",
+      "lancada_em": "2026-12-09",
+      "prazo": "2026-12-18",
+      "status": "lancada",
+      "entrega": {
+        "em": null,
+        "link": null,
+        "observacao": ""
       },
-      "atualizada_em": "2026-12-02",
-      "atualizacao": "Marcada como entregue pela Nicole em 02/12. Pedido na issue #20: os acertos nas 40 perguntas (antes e depois)."
+      "avaliacao": {
+        "por": [],
+        "em": null,
+        "criterios": {
+          "qualidade": null,
+          "testes": null,
+          "prazo": null,
+          "comunicacao": null,
+          "autonomia": null
+        },
+        "comentario": ""
+      }
+    },
+    {
+      "id": "T16",
+      "titulo": "RAG testado no CI e sem quebrar com arquivo ruim",
+      "prioridade": "alta",
+      "fase": "m1",
+      "descricao": "Colocar os testes do RAG no CI, sem gastar IA, e corrigir quatro pontos achados na revisão do código da T13 e da ingestão, cada um com um teste que falhava antes.",
+      "objetivo": "Aprender a deixar um serviço robusto: tratar a falha em vez de quebrar e garantir com teste que o defeito não volta.",
+      "contexto": "Na revisão de 09/12, o código do RAG passou no ruff, no format e no mypy, e os 25 testes passam. Mas os testes usam unittest e não rodam no CI, e quatro pontos podem quebrar: se o conferente falhar (tempo esgotado), a rota devolve erro 500 em vez da recusa; um arquivo ruim derruba a ingestão inteira (o .xls aparece como aceito, mas a biblioteca dele não está instalada; uma imagem sem texto levanta erro); dois arquivos com o mesmo nome em pastas diferentes geram o mesmo id, e um some da base.",
+      "tempo": "Cerca de 4 dias, depois da T14.",
+      "issues_maria": [
+        418
+      ],
+      "depende_de": [
+        "T14"
+      ],
+      "estudar": [
+        {
+          "titulo": "Guia: baú da fase \"Python para IA, com testes\"",
+          "link": "#/modulo/m1/2",
+          "porque": "pytest, fixtures e como simular a IA num teste."
+        },
+        {
+          "titulo": "Código: .github/workflows do repositório",
+          "link": "https://github.com/dgd-dprj/maria-langgraph-pp/tree/develop/.github/workflows",
+          "porque": "onde o CI roda os testes hoje e como acrescentar os do RAG."
+        }
+      ],
+      "passos": [
+        "Estude os itens de \"📚 O que estudar\", na ordem.",
+        "Abra uma issue na maria-langgraph-pp com os quatro pontos e o plano.",
+        "Passe os testes do RAG para pytest e faça o CI rodá-los, sem nenhuma chamada paga.",
+        "Para cada ponto, escreva primeiro o teste que falha e depois a correção: falha do conferente vira recusa; erro num arquivo não derruba os outros (o arquivo é pulado e registrado); o .xls sai da lista ou ganha a biblioteca; o id usa o caminho do arquivo dentro da pasta, não só o nome.",
+        "Rode a suíte inteira e abra um PR em rascunho para a develop."
+      ],
+      "campos_entrega": [
+        {
+          "id": "pr",
+          "rotulo": "Link do PR em rascunho"
+        },
+        {
+          "id": "ci",
+          "rotulo": "Link de uma execução do CI com os testes do RAG"
+        },
+        {
+          "id": "duvidas",
+          "rotulo": "Dúvidas (se não ficou nenhuma, escreva \"nenhuma\")"
+        }
+      ],
+      "entregavel": "Os testes do RAG rodando no CI e as quatro correções, cada uma com o seu teste.",
+      "pronto_quando": [
+        "O CI roda os testes do RAG, e nenhum deles chama IA paga.",
+        "Cada um dos quatro pontos tem um teste que falhava antes da correção.",
+        "Os documentos que já estavam na base continuam lá depois de uma ingestão nova."
+      ],
+      "cuidados": [
+        "Todo código vai num PR em rascunho para a develop. Quem mergeia é a Nicole.",
+        "Antes de abrir o PR: uv run ruff check ., uv run ruff format --check ., uv run mypy e uv run pytest passando. Na entrega, escreva como testou.",
+        "Chamada paga de IA só com a estimativa de custo aprovada pela Nicole antes de rodar (count_tokens ou o usage de uma chamada de teste). Se passar do aprovado, pare e avise.",
+        "Teste de integração só com o arquivo indicado (uv run pytest tests/integracao/... -m integracao), nunca a suíte de integração inteira.",
+        "Nunca coloque dado pessoal de assistido nem chave em issue, PR ou commit: os repositórios são públicos.",
+        "Mexa só em src/rag e no workflow do CI: não mude nada em src/maria."
+      ],
+      "lancada_por": "Nicole",
+      "lancada_em": "2026-12-09",
+      "prazo": "2026-12-21",
+      "status": "lancada",
+      "entrega": {
+        "em": null,
+        "link": null,
+        "observacao": ""
+      },
+      "avaliacao": {
+        "por": [],
+        "em": null,
+        "criterios": {
+          "qualidade": null,
+          "testes": null,
+          "prazo": null,
+          "comunicacao": null,
+          "autonomia": null
+        },
+        "comentario": ""
+      }
+    },
+    {
+      "id": "T17",
+      "titulo": "Autonomia: escolher, planejar e fazer a sua própria tarefa",
+      "prioridade": "normal",
+      "fase": "m10",
+      "descricao": "Escolher uma issue da lista, escrever o plano nela e, com a aprovação da Nicole, executar até 23/12.",
+      "objetivo": "Começar a escolher e planejar o trabalho sozinha: entender o problema, estimar o risco e o custo e propor como medir que resolveu.",
+      "contexto": "Até aqui, cada tarefa veio pronta, com os passos. Nesta, os passos são seus. Opções (escolha uma): #230 (tokens contados até 6 vezes em violência doméstica com cadastro); #248 (falha ao chamar a IA vira \"não identificado\" sem alerta); #477 (tempo limite próprio na chamada à IA); ou, no RAG, impedir duas indexações ao mesmo tempo. Se quiser outra issue, proponha no plano.",
+      "tempo": "Plano em 2 dias; execução até 23/12.",
+      "issues_maria": [
+        230,
+        248,
+        477
+      ],
+      "depende_de": [],
+      "estudar": [
+        {
+          "titulo": "Guia: fase \"Projeto final: uma melhoria de IA de ponta a ponta\"",
+          "link": "#/modulo/m10/0",
+          "porque": "como sair do problema até a melhoria medida."
+        },
+        {
+          "titulo": "Padrões de issue da maria-langgraph-pp",
+          "link": "https://github.com/dgd-dprj/maria-langgraph-pp/blob/develop/docs/padroes-issues.md",
+          "porque": "como escrever o plano com contexto, critérios de aceitação e evidência."
+        }
+      ],
+      "passos": [
+        "Leia as opções e escolha uma. Atribua a issue a você.",
+        "Até 16/12, escreva o plano num comentário da issue: o problema com as suas palavras, onde fica no código (arquivo e linha), o que você vai mudar, o risco para a aplicação, como vai medir que resolveu, os testes e o custo de IA (se houver).",
+        "Marque a Nicole no comentário e espere a aprovação do plano antes de codar.",
+        "Execute o plano, com os testes, e abra um PR em rascunho para a develop até 23/12.",
+        "Preencha a \"Entrega\" contando o que saiu diferente do plano e por quê."
+      ],
+      "campos_entrega": [
+        {
+          "id": "plano",
+          "rotulo": "Link do comentário com o plano"
+        },
+        {
+          "id": "pr",
+          "rotulo": "Link do PR em rascunho"
+        },
+        {
+          "id": "diferencas",
+          "rotulo": "O que saiu diferente do plano e por quê"
+        },
+        {
+          "id": "duvidas",
+          "rotulo": "Dúvidas (se não ficou nenhuma, escreva \"nenhuma\")"
+        }
+      ],
+      "entregavel": "O plano aprovado na issue e o PR em rascunho com a mudança e os testes.",
+      "pronto_quando": [
+        "O plano foi escrito até 16/12 e aprovado pela Nicole antes do código.",
+        "O PR cumpre o que o plano prometeu, ou explica o que mudou.",
+        "ruff, format, mypy e pytest passando."
+      ],
+      "cuidados": [
+        "Todo código vai num PR em rascunho para a develop. Quem mergeia é a Nicole.",
+        "Antes de abrir o PR: uv run ruff check ., uv run ruff format --check ., uv run mypy e uv run pytest passando. Na entrega, escreva como testou.",
+        "Chamada paga de IA só com a estimativa de custo aprovada pela Nicole antes de rodar (count_tokens ou o usage de uma chamada de teste). Se passar do aprovado, pare e avise.",
+        "Teste de integração só com o arquivo indicado (uv run pytest tests/integracao/... -m integracao), nunca a suíte de integração inteira.",
+        "Nunca coloque dado pessoal de assistido nem chave em issue, PR ou commit: os repositórios são públicos.",
+        "Se o plano mudar alguma mensagem ao assistido, ele precisa dizer isso e esperar a decisão da Nicole."
+      ],
+      "lancada_por": "Nicole",
+      "lancada_em": "2026-12-09",
+      "prazo": "2026-12-23",
+      "status": "lancada",
+      "entrega": {
+        "em": null,
+        "link": null,
+        "observacao": ""
+      },
+      "avaliacao": {
+        "por": [],
+        "em": null,
+        "criterios": {
+          "qualidade": null,
+          "testes": null,
+          "prazo": null,
+          "comunicacao": null,
+          "autonomia": null
+        },
+        "comentario": ""
+      }
     }
   ]
 };
