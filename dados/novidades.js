@@ -2,6 +2,13 @@ window.NOVIDADES = {
   "explicacao": "A cada atualização do guia, acrescente uma entrada no topo da lista: id único (data e um nome curto), em (AAAA-MM-DD), titulo, texto e link (https:// ou rota interna, como #/tarefas). A página mostra à Marcelle as entradas que ela ainda não viu, e a publicação manda o aviso por email (menção no GitHub). Nunca coloque dado pessoal de assistido nem chave: este arquivo é público.",
   "lista": [
     {
+      "id": "2026-12-11-t14-roteiro-multiagente",
+      "em": "2026-12-11",
+      "titulo": "T14: roteiro para quando um agente alucina e não melhora (#721)",
+      "texto": "A T14 ganhou um jeito de trabalhar para o RAG com dois agentes, na issue #721 da maria-langgraph-pp. Antes de mudar qualquer coisa: (1) descubra qual peça errou em cada pergunta, a busca, o agente 1 ou o conferente; (2) rode de 3 a 5 vezes as perguntas com erro, para ver se é variação; (3) mude uma peça por vez; (4) se duas mudanças seguidas não melhorarem, volte à última versão boa e suba um nível, sem acrescentar agente nem trocar de modelo sem medir; (5) teste sem IA paga o que ficou. O cartão da T14 tem os passos novos, e a entrega pede a classe de cada erro.",
+      "link": "https://github.com/dgd-dprj/maria-langgraph-pp/issues/721"
+    },
+    {
       "id": "2026-12-09-tarefas-t14-a-t17",
       "em": "2026-12-09",
       "titulo": "Feedback da T13 e suas tarefas até 23/12: T14 a T17",
