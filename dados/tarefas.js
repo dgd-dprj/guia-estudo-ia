@@ -1766,7 +1766,9 @@ window.TAREFAS = {
       "contexto": "Na sua resposta de 04/12 (issue #20), você mesma achou as causas: a busca traz só 3 trechos (a 10 e a 25 ficaram sem o trecho certo), a consulta de busca perdeu o prefixo do modo antigo e o prompt do primeiro agente ficou restritivo demais (na 12, ele recusou em vez de explicar que o caso vai para o atendimento humano). O conferente não é o problema: ele trocou só uma resposta, e a troca estava certa.",
       "tempo": "Cerca de 4 dias.",
       "issues_maria": [
-        418
+        418,
+        716,
+        721
       ],
       "depende_de": [
         "T13"
@@ -1786,15 +1788,23 @@ window.TAREFAS = {
           "titulo": "Código: src/rag/src/rag/chain.py e retriever.py",
           "link": "https://github.com/dgd-dprj/maria-langgraph-pp/blob/develop/src/rag/src/rag/chain.py",
           "porque": "onde ficam o número de trechos, a consulta de busca e o prompt do modo de dúvidas."
+        },
+        {
+          "titulo": "Issue #721: roteiro para quando um agente alucina e não melhora",
+          "link": "https://github.com/dgd-dprj/maria-langgraph-pp/issues/721",
+          "porque": "com dois agentes, primeiro se descobre qual peça errou (a busca, o agente 1 ou o conferente), depois se muda só essa peça, e há uma regra para parar quando nada melhora. Vale para todas as rodadas desta tarefa."
         }
       ],
       "passos": [
-        "Estude os itens de \"📚 O que estudar\", na ordem.",
+        "Estude os itens de \"📚 O que estudar\", na ordem. Leia a #721 com calma: ela é o jeito de trabalhar desta tarefa.",
         "Abra uma issue na maria-langgraph-pp para esta tarefa, com as 4 perguntas e a hipótese de cada uma (sem colar trecho de documento).",
         "Antes de rodar, mande à Nicole a estimativa de custo de uma rodada das 48 perguntas e espere a aprovação.",
+        "Localize a peça que errou (passo 1 da #721): na planilha, para cada pergunta, anote os ids dos trechos da busca e se o trecho certo veio, a resposta do agente 1 antes do conferente e o veredito do conferente. Dê a cada erro uma classe: B, A1-inventou, A1-recusou, A2-deixou-passar ou A2-recusou-demais.",
+        "Meça a variação (passo 2 da #721): rode de 3 a 5 vezes só as perguntas com erro, sem mudar nada. Se o erro vai e volta, é variação, não prompt.",
         "Mudança 1: buscar mais trechos (por exemplo, 5 em vez de 3). Rode as 48 e anote acertos, inventadas e tokens.",
         "Mudança 2: devolver o prefixo à consulta de busca do modo de dúvidas. Rode as 48 e anote.",
         "Mudança 3: quando o trecho diz que o caso vai para o atendimento humano, o primeiro agente explica isso em vez da recusa padrão. Rode as 48 e anote.",
+        "Se duas mudanças seguidas na mesma peça não melhorarem, aplique a regra de parada da #721: volte à última versão boa, suba um nível (do prompt para a busca, ou da IA para uma regra fixa) e escreva na sua issue o que tentou, mesmo sem ganho. Não acrescente um agente nem troque de modelo sem medir.",
         "Fique só com as mudanças que ajudaram e escreva um teste (sem IA paga) para cada uma.",
         "Abra um PR em rascunho para a develop e preencha a \"Entrega\"."
       ],
@@ -1815,7 +1825,7 @@ window.TAREFAS = {
         },
         {
           "id": "tabela",
-          "rotulo": "Para cada mudança: acertos nas 40, inventadas nas 8 e tokens da rodada"
+          "rotulo": "Para cada mudança: acertos nas 40, inventadas nas 8, tokens de cada agente e a classe de cada erro (B, A1 ou A2)"
         },
         {
           "id": "escolha",
@@ -1831,6 +1841,7 @@ window.TAREFAS = {
         "Zero respostas inventadas nas 8 perguntas que a base não responde.",
         "Pelo menos 21 acertos nas 40 (o número de antes da T13), e nenhuma das 40 piora em relação à T13.",
         "Cada mudança foi medida sozinha, com os números escritos na entrega.",
+        "Cada erro tem a peça que errou (a busca, o agente 1 ou o conferente), como na #721.",
         "Os testes de src/rag passam."
       ],
       "cuidados": [
@@ -1861,7 +1872,9 @@ window.TAREFAS = {
           "autonomia": null
         },
         "comentario": ""
-      }
+      },
+      "atualizada_em": "2026-12-11",
+      "atualizacao": "Entrou o roteiro da #721 para RAG com mais de um agente: localizar a peça que errou, medir a variação e a regra de parada."
     },
     {
       "id": "T15",
